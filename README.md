@@ -91,7 +91,7 @@ Claude calls the `rasputin_council` tool, which fans the request out to three mo
   "mode": "opinions",
   "models_consulted": [
     "mistral/mistral-large-latest",
-    "openai/gpt-5-mini",
+    "openai/gpt-5.4-mini",
     "gemini/gemini-flash-latest"
   ],
   "opinions": [
@@ -101,7 +101,7 @@ Claude calls the `rasputin_council` tool, which fans the request out to three mo
       "cost": { "input_tokens": 612, "output_tokens": 158, "cost_usd": 0.000543 }
     },
     {
-      "model": "openai/gpt-5-mini",
+      "model": "openai/gpt-5.4-mini",
       "response": "Clear value prop but the hook reads like a feature list. Tighten to one promise. Drop the third paragraph entirely.",
       "cost": { "input_tokens": 612, "output_tokens": 141, "cost_usd": 0.000389 }
     },

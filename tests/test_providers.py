@@ -150,3 +150,46 @@ def test_query_model_retries_without_temperature(monkeypatch):
     assert result["content"] == "ok"
     assert len(calls) == 2
     assert "temperature" in calls[0] and "temperature" not in calls[1]
+
+
+def _resp(content, finish="stop"):
+    r = MagicMock()
+    r.choices = [MagicMock()]
+    r.choices[0].message.content = content
+    r.choices[0].finish_reason = finish
+    r.usage.prompt_tokens = 1
+    r.usage.completion_tokens = 1
+    r._hidden_params = {"response_cost": 0.0}
+    return r
+
+
+def test_parse_response_block_content_keeps_text_skips_thinking():
+    from rasputin.providers import _parse_response
+
+    blocks = [
+        {"type": "thinking", "thinking": "hmm"},
+        {"type": "text", "text": "Answer"},
+    ]
+    assert _parse_response(_resp(blocks))["content"] == "Answer"
+
+
+def test_parse_response_empty_is_error():
+    import pytest
+    from rasputin.providers import EmptyResponseError, _parse_response
+
+    with pytest.raises(EmptyResponseError, match="token limit"):
+        _parse_response(_resp("", finish="length"))
+    with pytest.raises(EmptyResponseError):
+        _parse_response(_resp(None))
+
+
+@patch("rasputin.providers._get_acompletion")
+def test_query_parallel_marks_empty_response_as_error(mock_get):
+    from rasputin.providers import query_parallel
+
+    mock_get.return_value = AsyncMock(return_value=_resp("", finish="length"))
+    res = asyncio.run(
+        query_parallel(["m/x"], {"_default": [{"role": "user", "content": "q"}]}, {})
+    )
+    assert res[0]["status"] == "error"
+    assert "empty response" in res[0]["error"]

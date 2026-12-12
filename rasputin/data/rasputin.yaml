@@ -24,7 +24,7 @@ council:
 #
 # Cheap tier (flash, nano, trio, code, copy, factcheck, redteam): the gpt-5
 # family sits at the old gpt-4.1 price point one generation ahead (gpt-5 1.25/10,
-# gpt-5-mini 0.25/2, gpt-5-nano 0.05/0.40), paired with gemini-flash-latest
+# gpt-5.4-mini 0.75/4.5 (gpt-5-mini ritirato dic 2026), gpt-5-nano 0.05/0.40), paired with gemini-flash-latest
 # (0.30/2.50, tracks the newest flash) and mistral -latest (large 0.50/1.50,
 # small 0.06/0.18). These run many times a day; the 3-4x jump to a flagship is
 # not worth it here.
@@ -66,7 +66,7 @@ presets:
     models:
       - id: "gemini/gemini-flash-latest"
         role: reviewer
-      - id: "openai/gpt-5-mini"
+      - id: "openai/gpt-5.4-mini"
         role: reviewer
       - id: "mistral/mistral-large-latest"
         role: reviewer
@@ -94,7 +94,7 @@ presets:
     models:
       - id: "mistral/mistral-large-latest"
         role: critic
-      - id: "openai/gpt-5-mini"
+      - id: "openai/gpt-5.4-mini"
         role: critic
       - id: "gemini/gemini-flash-latest"
         role: critic

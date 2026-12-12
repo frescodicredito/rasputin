@@ -23,7 +23,7 @@
 - **Prompt**: "Top 3 issues only. Max 100 words."
 
 ### trio — Standard Council (DEFAULT)
-- **Models**: gemini/gemini-flash-latest + openai/gpt-5-mini + mistral/mistral-large-latest
+- **Models**: gemini/gemini-flash-latest + openai/gpt-5.4-mini + mistral/mistral-large-latest
 - **Mode**: opinions
 - **Cost**: ~$0.05
 - **Latency**: 4-8 sec
@@ -38,7 +38,7 @@
 - **Prompt**: "PR review. Bugs, security, performance, edge cases. Severity: BLOCKER/MAJOR/MINOR."
 
 ### copy — Creative Critique
-- **Models**: mistral/mistral-large-latest + openai/gpt-5-mini + gemini/gemini-flash-latest
+- **Models**: mistral/mistral-large-latest + openai/gpt-5.4-mini + gemini/gemini-flash-latest
 - **Mode**: opinions
 - **Cost**: ~$0.05
 - **Latency**: 5-10 sec
@@ -60,7 +60,7 @@
 - **Prompt**: "ONLY find flaws. No strengths. Severity: CRITICAL/HIGH/MEDIUM/LOW."
 
 ### consensus — Go/No-Go
-- **Models**: gemini/gemini-flash-latest + openai/gpt-5-mini + mistral/mistral-small-latest
+- **Models**: gemini/gemini-flash-latest + openai/gpt-5.4-mini + mistral/mistral-small-latest
 - **Mode**: review (2 rounds)
 - **Cost**: ~$0.10
 - **Latency**: 10-15 sec
@@ -105,7 +105,7 @@
 | Model | Input | Output |
 |---------|------:|-------:|
 | gpt-5 | 1.25 | 10.00 |
-| gpt-5-mini | 0.25 | 2.00 |
+| gpt-5.4-mini | 0.75 | 4.50 |
 | gpt-5-nano | 0.05 | 0.40 |
 | gemini-3.1-pro-preview | 2.00 | 12.00 |
 | gemini-flash-latest | 0.30 | 2.50 |

@@ -134,6 +134,7 @@ async def _run_opinions(
     result = {
         "opinions": opinions,
         "errors": errors if errors else None,
+        "council_status": _council_status(opinions, errors),
         "consensus_analysis": {
             k: v for k, v in consensus.items() if k != "_cost"
         },
@@ -144,6 +145,23 @@ async def _run_opinions(
     if not opinions:
         result["status"] = "all_models_failed"
     return result
+
+
+def _council_status(opinions: list, errors: list) -> dict:
+    """Say plainly how many models answered, so partial councils are visible."""
+    total = len(opinions) + len(errors)
+    status = {
+        "answered": len(opinions),
+        "requested": total,
+        "complete": not errors,
+    }
+    if errors:
+        failed = ", ".join(e["model"] for e in errors)
+        status["warning"] = (
+            f"PARTIAL COUNCIL: only {len(opinions)} of {total} models answered "
+            f"(failed: {failed}). Do not treat this as a full council."
+        )
+    return status
 
 
 async def _run_review(

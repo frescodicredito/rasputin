@@ -7,6 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed
+- Preset `trio`/`copy`: `gpt-5-mini` (retired by OpenAI) replaced with `gpt-5.4-mini`. Model id taken from the litellm registry, not verified against the provider's live list.
+- An empty provider answer (e.g. Mistral hitting the output cap) is now an error, not an empty "ok" opinion; block-style content (thinking + text) is flattened to the text blocks.
+- Opinion results now carry `council_status` with a `PARTIAL COUNCIL` warning naming the failed models.
 - Calls to `gpt-5.5`/`gpt-5.6` no longer fail with a 400. Those models accept
   only `temperature=1`, but LiteLLM still lists `temperature` as supported for
   them, so `drop_params` did not strip it; the call is now retried once on the

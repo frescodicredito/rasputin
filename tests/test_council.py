@@ -267,3 +267,13 @@ def test_run_debate_honors_budget_cap(mock_consensus, mock_parallel, mock_conv):
     # round 1 already costs 1.0 USD > 0.5 cap → no further rounds
     assert result["num_rounds"] == 1
     assert result["budget_exceeded"] is True
+
+
+def test_council_status_declares_failed_models():
+    from rasputin.council import _council_status
+
+    full = _council_status([{"model": "a"}], [])
+    assert full["complete"] and "warning" not in full
+    part = _council_status([{"model": "a"}], [{"model": "b", "error": "x"}, {"model": "c", "error": "y"}])
+    assert not part["complete"] and part["answered"] == 1 and part["requested"] == 3
+    assert "PARTIAL COUNCIL" in part["warning"] and "b, c" in part["warning"]

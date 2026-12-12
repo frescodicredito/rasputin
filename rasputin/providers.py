@@ -48,9 +48,52 @@ def _response_cost(response) -> float:
     return cost
 
 
+class EmptyResponseError(Exception):
+    """The provider answered but returned no usable text."""
+
+
+def _extract_text(content) -> str:
+    """Flatten message content: a plain string, or a list of typed blocks.
+
+    Some providers (Mistral reasoning models) return a list of blocks, e.g.
+    ``[{"type": "thinking", ...}, {"type": "text", "text": "..."}]``. Only the
+    ``text`` blocks are the answer; thinking blocks are skipped.
+    """
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict):
+                if block.get("type", "text") == "text" and block.get("text"):
+                    parts.append(block["text"])
+            else:
+                if getattr(block, "type", "text") == "text" and getattr(
+                    block, "text", None
+                ):
+                    parts.append(block.text)
+        return "".join(parts)
+    return str(content)
+
+
 def _parse_response(response) -> dict:
-    """Extract content, tokens, and cost from LiteLLM response."""
-    content = response.choices[0].message.content
+    """Extract content, tokens, and cost from LiteLLM response.
+
+    An empty answer is an error, not an opinion: it must not pass as "ok".
+    """
+    choice = response.choices[0]
+    content = _extract_text(choice.message.content)
+    if not content.strip():
+        finish = getattr(choice, "finish_reason", None)
+        if finish == "length":
+            raise EmptyResponseError(
+                "empty response: output token limit reached before any text"
+            )
+        raise EmptyResponseError("empty response")
     return {
         "content": content,
         "cost": {
@@ -75,6 +118,8 @@ def _sanitize_error(model: str, exc: Exception) -> str:
         reason = "request timed out"
     elif "rate limit" in lowered or "429" in lowered:
         reason = "rate limited"
+    elif isinstance(exc, EmptyResponseError):
+        return f"{model}: {exc}"
     elif "not found" in lowered or "404" in lowered or "does not exist" in lowered:
         reason = "model not found"
     else:
